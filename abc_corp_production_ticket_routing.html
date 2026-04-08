@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Flux - Neural Routing Hub</title>
+    <meta name="description" content="Quantum Flux: Advanced AI-driven neural ticket routing and lifecycle management system.">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg-deep: #050510;
+            --bg-card: rgba(15, 15, 35, 0.7);
+            --accent-primary: #00f2ff;
+            --accent-secondary: #7000ff;
+            --text-main: #e0e0ff;
+            --text-dim: #8888aa;
+            --border-glow: rgba(0, 242, 255, 0.2);
+            --glass-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            --shadow-neon: 0 0 20px rgba(0, 242, 255, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(112, 0, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(0, 242, 255, 0.15) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 1rem 2rem;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            box-shadow: var(--shadow-neon);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none;
+        }
+        nav::-webkit-scrollbar { display: none; }
+
+        nav button {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-dim);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+
+        nav button:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        nav button.active {
+            color: var(--bg-deep);
+            background: var(--accent-primary);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .view-panel {
+            display: none;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        .view-panel.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-pod {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 1.8rem;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .stat-pod:hover {
+            transform: scale(1.02);
+            border-color: var(--accent-primary);
+        }
+        .stat-pod::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .stat-val {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .stat-lbl {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cyan { color: var(--accent-primary); }
+        .purple { color: var(--accent-secondary); }
+        .gold { color: #ffcc00; }
+        .crimson { color: #ff3366; }
+
+        .nexus-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 28px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(15px);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .card-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border-glow), transparent);
+        }
+
+        .flow-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .node-track {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .node {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glow);
+            border-radius: 14px;
+            font-size: 0.95rem;
+            position: relative;
+        }
+        .node.active { border-color: var(--accent-primary); color: var(--accent-primary); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+        .node.warn { border-color: var(--accent-secondary); color: var(--accent-secondary); }
+
+        .link { font-size: 1.2rem; color: var(--text-dim); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            text-align: left;
+            color: var(--text-dim);
+            font-weight: 500;
+            padding: 1.2rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-glow);
+        }
+        td {
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .chip {
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .chip.blue { border-color: #0088ff; color: #55aaff; }
+        .chip.green { border-color: #00ffaa; color: #55ffcc; }
+        .chip.amber { border-color: #ffaa00; color: #ffcc55; }
+        .chip.red { border-color: #ff3366; color: #ff6688; }
+
+        .progress-rail {
+            height: 10px;
+            background: #101025;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .progress-core {
+            height: 100%;
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+            transition: width 1s ease;
+        }
+
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .user-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glow);
+            padding: 1.5rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        pre {
+            background: #020208;
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #a0a0c0;
+            overflow-x: auto;
+        }
+
+        .tier-ring {
+            width: 140px;
+            height: 140px;
+            border: 4px solid var(--border-glow);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .tier-ring:hover { border-color: var(--accent-primary); box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); }
+
+        .scenario-box {
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .scenario-tab {
+            padding: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .scenario-content {
+            display: none;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--border-glow);
+        }
+        .scenario-content.active { display: block; }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            header { flex-direction: column; gap: 1.5rem; text-align: center; }
+            .grid-header { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <div class="logo">QUANTUM FLUX</div>
+            <nav id="main-nav">
+                <button class="active" onclick="setView('nexus')">Nexus</button>
+                <button onclick="setView('nodes')">Personnel</button>
+                <button onclick="setView('matrix')">Schema</button>
+                <button onclick="setView('thresholds')">SLA Hub</button>
+                <button onclick="setView('logic')">Neural Logic</button>
+                <button onclick="setView('flow-canvas')">Workflows</button>
+                <button onclick="setView('escalations')">Escalations</button>
+                <button onclick="setView('simulations')">Sim Reports</button>
+                <button onclick="setView('analytics')">Live Metrics</button>
+            </nav>
+        </header>
+
+        <!-- NEXUS VIEW -->
+        <div id="nexus" class="view-panel active">
+            <div class="grid-header">
+                <div class="stat-pod"><div class="stat-lbl">Syndicate Groups</div><div class="stat-val cyan">02</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Neural Nodes</div><div class="stat-val purple">06</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Stream Vectors</div><div class="stat-val gold">04</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Flow Fidelity</div><div class="stat-val cyan">100%</div></div>
+            </div>
+            
+            <div class="nexus-card">
+                <div class="card-title">PRIMARY ROUTING STREAM</div>
+                <div class="flow-viz">
+                    <div class="node-track">
+                        <div class="node active">Signal Ingest</div>
+                        <span class="link">»</span>
+                        <div class="node active">Vector Parsing</div>
+                        <span class="link">»</span>
+                        <div class="node active">Heuristic Sort</div>
+                        <span class="link">»</span>
+                        <div class="node active">Automated Handshake</div>
+                    </div>
+                    <div class="node-track">
+                        <div class="node active">Clock Activation</div>
+                        <span class="link">»</span>
+                        <div class="node">Breach Scan</div>
+                        <span class="link">»</span>
+                        <div class="node warn">Elevate Priority</div>
+                        <span class="link">»</span>
+                        <div class="node warn">Node Alert</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-header">
+                <div class="nexus-card" style="margin-bottom:0">
+                    <div class="card-title">SMART ROUTING MAPPING</div>
+                    <div style="display:flex; flex-direction:column; gap:1rem;">
+                        <div style="display:flex; justify-content:space-between;"><span>Neural_Overload</span> <span class="chip green">CORE</span></div>
+                        <div style="display:flex; justify-content:space-between;"><span>System_Null_404</span> <span class="chip green">CORE</span></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Quantum_Cert_Desync</span> <span class="chip blue">SYNC</span></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Identity_Void</span> <span class="chip blue">SYNC</span></div>
+                    </div>
+                </div>
+                <div class="nexus-card" style="margin-bottom:0">
+                    <div class="card-title">THREAT ESCALATION</div>
+                    <div style="display:flex; flex-direction:column; gap:1.2rem;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.4rem;"><span>PHASE 1: WARNING</span><span>50%</span></div>
+                            <div class="progress-rail"><div class="progress-core" style="width:50%; background:#ffcc00; box-shadow:0 0 10px #ffcc00"></div></div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.4rem;"><span>PHASE 2: CRITICAL</span><span>90%</span></div>
+                            <div class="progress-rail"><div class="progress-core" style="width:90%; background:#ff3366; box-shadow:0 0 10px #ff3366"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERSONNEL VIEW -->
+        <div id="nodes" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">SYNC SYNDICATE <span class="chip blue" style="margin-left:1rem">03 OPERATIVES</span></div>
+                <div class="user-grid">
+                    <div class="user-card"><div class="avatar">S1</div><div><div>sync.op_01</div><div style="font-size:0.8rem;color:var(--text-dim)">op1@qflux.io</div></div></div>
+                    <div class="user-card"><div class="avatar">S2</div><div><div>sync.op_02</div><div style="font-size:0.8rem;color:var(--text-dim)">op2@qflux.io</div></div></div>
+                    <div class="user-card"><div class="avatar" style="background:var(--accent-secondary)">LD</div><div><div>sync.lead</div><div style="font-size:0.8rem;color:var(--text-dim)">lead@qflux.io</div></div></div>
+                </div>
+            </div>
+            <div class="nexus-card">
+                <div class="card-title">CORE SYNDICATE <span class="chip green" style="margin-left:1rem">03 OPERATIVES</span></div>
+                <div class="user-grid">
+                    <div class="user-card"><div class="avatar" style="background:#00ffaa">C1</div><div><div>core.op_01</div><div style="font-size:0.8rem;color:var(--text-dim)">c1@qflux.io</div></div></div>
+                    <div class="user-card"><div class="avatar" style="background:#00ffaa">C2</div><div><div>core.op_02</div><div style="font-size:0.8rem;color:var(--text-dim)">c2@qflux.io</div></div></div>
+                    <div class="user-card"><div class="avatar" style="background:var(--accent-secondary)">LD</div><div><div>core.lead</div><div style="font-size:0.8rem;color:var(--text-dim)">lead.core@qflux.io</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHEMA VIEW -->
+        <div id="matrix" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">DATA MATRIX: Q_FLUX_NEURAL_LOG</div>
+                <table>
+                    <thead>
+                        <tr><th>Vector ID</th><th>Source Code</th><th>D-Type</th><th>Locked</th><th>Diagnostic Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Vector_UID</td><td>uid</td><td><span class="chip">AUTOGEN</span></td><td>—</td><td>Prefixed sequence: QFLX-[n]</td></tr>
+                        <tr><td>Signal_Desc</td><td>raw_signal</td><td><span class="chip">BLOB_160</span></td><td><span class="chip red">YES</span></td><td>Telemetric summary</td></tr>
+                        <tr><td>Neural_Issue</td><td>heuristic_id</td><td><span class="chip blue">VECTOR</span></td><td><span class="chip red">YES</span></td><td>Primary routing key</td></tr>
+                        <tr><td>Flux_Priority</td><td>sync_lvl</td><td><span class="chip blue">VECTOR</span></td><td>—</td><td>0-Emergency to 4-Quiescent</td></tr>
+                        <tr><td>Node_Group</td><td>target_syndicate</td><td><span class="chip">REF</span></td><td>—</td><td>Directed resolve group</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLA HUB -->
+        <div id="thresholds" class="view-panel">
+            <div class="grid-header" style="justify-items:center;">
+                <div class="tier-ring"><div class="stat-lbl">EMERGENCY</div><div class="stat-val crimson">60m</div><span class="chip red">L0</span></div>
+                <div class="tier-ring"><div class="stat-lbl">URGENT</div><div class="stat-val gold">240m</div><span class="chip amber">L1</span></div>
+                <div class="tier-ring"><div class="stat-lbl">STANDARD</div><div class="stat-val cyan">480m</div><span class="chip">L2</span></div>
+                <div class="tier-ring"><div class="stat-lbl">MAINTAIN</div><div class="stat-val purple">1440m</div><span class="chip">L3</span></div>
+            </div>
+            <div class="nexus-card" style="margin-top:2rem">
+                <div class="card-title">CHRONOS CALCULATION MODULE</div>
+                <pre>
+/** Quantum Time Calculation Core **/
+function calculateFluxDelta(packet) {
+    const epoch = new Date();
+    const thresholds = { '0': 3600, '1': 14400, '2': 28800, '3': 86400 };
+    const delta = thresholds[packet.importance] || 28800;
+
+    packet.deadline = epoch.getTime() + (delta * 1000);
+    packet.escalated = false;
+    return packet;
+}
+                </pre>
+            </div>
+        </div>
+
+        <!-- LOGIC VIEW -->
+        <div id="logic" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">ACCESS CONTROL DIRECTIVES</div>
+                <table>
+                    <thead><tr><th>Protocol</th><th>Op</th><th>Target Ring</th><th>Logic Constrain</th></tr></thead>
+                    <tbody>
+                        <tr><td>Flux.Read.Sync</td><td>READ</td><td>Sync Syndicate</td><td>syndicate_id == 'SYNC'</td></tr>
+                        <tr><td>Flux.Write.Sync</td><td>WRITE</td><td>Sync Syndicate</td><td>syndicate_id == 'SYNC'</td></tr>
+                        <tr><td>Flux.Global.Admin</td><td>CRUD</td><td>High Council</td><td>node_role == 'OVERSEER'</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- WORKFLOWS VIEW -->
+        <div id="flow-canvas" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">SEQUENCE: SYNC_ROUTING_V4 <span class="chip green">ACTIVE</span></div>
+                <div class="flow-viz">
+                    <div class="node-track">
+                        <div class="node active">Pulse Ingest</div>
+                        <span class="link">→</span>
+                        <div class="node active">Identify: [Quantum_Cert, Identity_Void]</div>
+                        <span class="link">→</span>
+                        <div class="node active">Assign: SYNC_SYNDICATE</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nexus-card">
+                <div class="card-title">SEQUENCE: CORE_ROUTING_V4 <span class="chip green">ACTIVE</span></div>
+                <div class="flow-viz">
+                    <div class="node-track">
+                        <div class="node active">Pulse Ingest</div>
+                        <span class="link">→</span>
+                        <div class="node active">Identify: [Neural_Overload, System_Null]</div>
+                        <span class="link">→</span>
+                        <div class="node active">Assign: CORE_SYNDICATE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESCALATIONS VIEW -->
+        <div id="escalations" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">PHASED ESCALATION LADDER</div>
+                <div class="flow-viz">
+                    <div class="node-track">
+                        <div class="node">50% DELTA</div><span class="link">→</span>
+                        <div class="node warn">WARN LEAD</div><span class="link">→</span>
+                        <div class="node">TICKET STAYS</div>
+                    </div>
+                    <div class="node-track" style="margin-top:1.5rem">
+                        <div class="node">90% DELTA</div><span class="link">→</span>
+                        <div class="node warn">ALERT OVERSEER</div><span class="link">→</span>
+                        <div class="node warn">BUMP URGENCY</div>
+                    </div>
+                    <div class="node-track" style="margin-top:1.5rem">
+                        <div class="node">100% DELTA</div><span class="link">→</span>
+                        <div class="node crimson" style="border-color:#ff3366">FLUX BREACH</div><span class="link">→</span>
+                        <div class="node crimson" style="border-color:#ff3366">EMERGENCY BROADCAST</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMULATIONS VIEW -->
+        <div id="simulations" class="view-panel">
+            <div class="nexus-card">
+                <div class="card-title">DIAGNOSTIC SIMULATION LOGS <span class="chip green">08/08 VERIFIED</span></div>
+                <div class="scenario-box">
+                    <div class="scenario-tab" onclick="toggleScenario(this)"><span>SIM-01: Cert_Desync Arrival</span><span class="chip green">SUCCESS</span></div>
+                    <div class="scenario-content">Routing Verified: SYNC_SYNDICATE | Deadline: 60m | Operator Visibility: LOCKED_SYNC</div>
+                </div>
+                <div class="scenario-box">
+                    <div class="scenario-tab" onclick="toggleScenario(this)"><span>SIM-02: Identity_Void Mapping</span><span class="chip green">SUCCESS</span></div>
+                    <div class="scenario-content">Routing Verified: SYNC_SYNDICATE | Deadline: 240m | Security: CROSS_BLOCK_SUCCESS</div>
+                </div>
+                <div class="scenario-box">
+                    <div class="scenario-tab" onclick="toggleScenario(this)"><span>SIM-05: Breach Detection Script</span><span class="chip green">SUCCESS</span></div>
+                    <div class="scenario-content">Condition: Delta > 100% | Action: GLOBAL_OVERSEER_ALERT | Status: LOGGED</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICS VIEW -->
+        <div id="analytics" class="view-panel">
+            <div class="grid-header">
+                <div class="stat-pod"><div class="stat-lbl">Total Pulses</div><div class="stat-val cyan">320</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Auto-Resolved</div><div class="stat-val green">320</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Chronos Yield</div><div class="stat-val green">95%</div></div>
+                <div class="stat-pod"><div class="stat-lbl">Breach Count</div><div class="stat-val crimson">04</div></div>
+            </div>
+            <div class="nexus-card">
+                <div class="card-title">VOLUME BY VECTOR</div>
+                <div style="display:flex; flex-direction:column; gap:1.5rem">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span>Neural_Overload</span><span class="chip">120 Units</span></div>
+                        <div class="progress-rail"><div class="progress-core" style="width:40%"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span>Quantum_Cert_Desync</span><span class="chip">95 Units</span></div>
+                        <div class="progress-rail"><div class="progress-core" style="width:30%; background:var(--accent-secondary)"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    speedY: (Math.random() - 0.5) * 0.5
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00f2ff';
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if(p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if(p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        function setView(viewId) {
+            document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleScenario(el) {
+            el.nextElementSibling.classList.toggle('active');
+        }
+
+        initCanvas();
+        animate();
+    </script>
+</body>
+</html>
